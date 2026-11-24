@@ -1,0 +1,56 @@
+{{define "layout"}}<!doctype html>
+<html lang="{{.Lang}}" dir="{{.Dir}}"{{if .Theme}} data-theme="{{.Theme}}"{{end}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Desc}}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0c0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/{{if eq .Lang "fa"}}vazirmatn{{else}}cormorant{{end}}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css?v={{.AssetVer}}">
+{{block "head" .}}{{end}}
+</head>
+<body class="{{block "bodyclass" .}}{{end}}">
+<a class="skip" href="#main">{{.T "skip"}}</a>
+<div class="grain" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">✦</span><span class="brand-name">{{.SiteName}}</span></a>
+    <nav class="top-nav" aria-label="{{.T "home"}}">
+      {{block "nav" .}}<a class="nav-link hide-sm" href="/#works">{{.T "works"}}</a>{{end}}
+      <a class="nav-link lang" href="?lang={{.Other}}" hreflang="{{.Other}}" lang="{{.Other}}" aria-label="{{.T "langLabel"}}">{{.T "langSwitch"}}</a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="{{.T "theme"}}" title="{{.T "theme"}}">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{{block "content" .}}{{end}}
+</main>
+{{block "footer" .}}
+<footer class="foot">
+  <div class="wrap">
+    <section class="mirror" aria-labelledby="mirrorT">
+      <div>
+        <p class="eyebrow">{{.T "offline"}}</p>
+        <h2 id="mirrorT" class="mirror-title">{{.T "mirrorTitle"}}</h2>
+        <p class="muted">{{.T "mirrorLead"}}</p>
+      </div>
+      <div class="cmd" dir="ltr"><code>{{.CloneCmd}}</code><button class="copy" type="button" data-copy="{{.CloneCmd}}" data-done="{{.T "copied"}}">{{.T "copy"}}</button></div>
+    </section>
+    <div class="foot-row">
+      <p class="muted small">© {{.Year}} {{.Owner}}</p>
+      {{if .Links}}<ul class="foot-links" role="list">{{range .Links}}<li><a href="{{.Key}}" rel="noopener" target="_blank">{{.Label}}</a></li>{{end}}</ul>{{end}}
+    </div>
+  </div>
+</footer>
+{{end}}
+<script src="/static/site.js?v={{.AssetVer}}" defer></script>
+{{block "scripts" .}}{{end}}
+</body>
+</html>{{end}}

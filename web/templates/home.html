@@ -1,0 +1,53 @@
+{{define "content"}}
+<section class="hero wrap">
+  <div class="seal" aria-hidden="true">
+    <svg viewBox="0 0 240 240">
+      <defs><path id="ring" d="M120,120 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs>
+      <circle cx="120" cy="120" r="112" class="seal-line"/>
+      <circle cx="120" cy="120" r="74" class="seal-line"/>
+      <g class="seal-rot"><text class="seal-text"><textPath href="#ring">{{.Ring}}</textPath></text></g>
+      <path class="seal-star" d="M120 92c1.8 13.4 9.6 21.2 23 23-13.4 1.8-21.2 9.6-23 23-1.8-13.4-9.6-21.2-23-23 13.4-1.8 21.2-9.6 23-23z"/>
+    </svg>
+  </div>
+  <p class="eyebrow reveal">{{.Owner}}</p>
+  <h1 class="hero-title reveal">{{.SiteName}}</h1>
+  <p class="hero-tag reveal">{{.Tagline}}</p>
+  <div class="hero-foot reveal">
+    <span class="rule" aria-hidden="true"></span>
+    <p class="hero-intro">{{.Intro}}</p>
+  </div>
+</section>
+
+<section class="works wrap" id="works" aria-labelledby="worksT">
+  <div class="sec-head">
+    <h2 id="worksT" class="sec-title">{{.T "works"}}</h2>
+    <span class="sec-count" aria-hidden="true">{{.AppCount}}</span>
+    <p class="sec-lead muted">{{.T "worksLead"}}</p>
+  </div>
+  {{if .Apps}}
+  <ul class="grid" role="list">
+    {{range .Apps}}
+    <li class="card">
+      <div class="card-top">
+        {{if .Icon}}<img class="app-icon" src="{{.Icon}}" alt="" width="64" height="64" loading="lazy">{{else}}<span class="app-icon mono-icon" aria-hidden="true">{{.Initial}}</span>{{end}}
+        <div class="card-meta">
+          <span class="kind">{{.KindLabel}}</span>
+          {{if .Version}}<span class="ver" dir="ltr">v{{.Version}}</span>{{end}}
+        </div>
+      </div>
+      <h3 class="card-title"><a href="/app/{{.Slug}}" class="stretch">{{.Name}}</a></h3>
+      <p class="card-desc">{{.Short}}</p>
+      {{if .Platforms}}<ul class="plats" role="list">{{range .Platforms}}<li class="plat plat-{{.Key}}">{{.Label}}</li>{{end}}</ul>{{end}}
+      <div class="card-actions">
+        {{if .Install}}<a class="btn-dl solid" href="/app/{{.Slug}}#install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.5 9 12l-4.5 4.5M11 17h8"/></svg><span>{{$.T "installServer"}}</span></a>{{end}}
+        {{range .CardFiles}}<a class="btn-dl" href="{{.URL}}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg><span>{{.Label}}</span><small>{{.Size}}</small></a>{{end}}
+      </div>
+      <span class="card-more" aria-hidden="true">{{$.T "details"}} <i class="arrow">→</i></span>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="empty muted">{{.T "noApps"}}</p>
+  {{end}}
+</section>
+{{end}}

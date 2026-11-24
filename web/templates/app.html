@@ -1,0 +1,98 @@
+{{define "bodyclass"}}page-app{{end}}
+{{define "content"}}{{with .App}}
+<article class="wrap detail">
+  <a class="back" href="/"><i class="arrow back-arrow" aria-hidden="true">→</i> {{$.T "back"}}</a>
+  <header class="d-head">
+    {{if .Icon}}<img class="app-icon xl" src="{{.Icon}}" alt="" width="96" height="96">{{else}}<span class="app-icon xl mono-icon" aria-hidden="true">{{.Initial}}</span>{{end}}
+    <div class="d-title">
+      <p class="eyebrow">{{.KindLabel}}{{if .Version}} <span class="dotsep">·</span> <span class="v" dir="ltr">v{{.Version}}</span>{{end}}</p>
+      <h1>{{.Name}}</h1>
+      <p class="d-short">{{.Short}}</p>
+      <div class="d-meta">
+        {{if .Platforms}}<ul class="plats" role="list">{{range .Platforms}}<li class="plat plat-{{.Key}}">{{.Label}}</li>{{end}}</ul>{{end}}
+        {{if .Updated}}<span class="muted small">{{$.T "updated"}} <bdi>{{.Updated}}</bdi></span>{{end}}
+      </div>
+    </div>
+  </header>
+
+  <div class="d-grid">
+    <div class="d-main">
+      {{if .Install}}
+      <section class="panel install" id="install" aria-labelledby="installT">
+        <h2 id="installT" class="panel-title">{{$.T "installServer"}}</h2>
+        <p class="muted">{{$.T "installLead"}}</p>
+        {{if gt (len .Install) 1}}<p class="steps-lead">{{$.T "installSteps"}}</p>{{end}}
+        <ol class="steps" role="list">
+          {{range $i, $s := .Install}}
+          <li class="step">
+            {{if gt (len $.App.Install) 1}}<span class="step-n" aria-hidden="true">{{$.Num (printf "%02d" (inc $i))}}</span>{{end}}
+            <div class="step-body">
+              {{if gt (len $.App.Install) 1}}<p class="step-title">{{$s.Title}}{{if $s.Note}} <span class="muted">— {{$s.Note}}</span>{{end}}</p>{{end}}
+              <div class="cmd" dir="ltr"><code>{{$s.Cmd}}</code><button class="copy" type="button" data-copy="{{$s.Cmd}}" data-done="{{$.T "copied"}}">{{$.T "copy"}}</button></div>
+            </div>
+          </li>
+          {{end}}
+        </ol>
+        {{if and .InstallNote (eq (len .Install) 1)}}<p class="muted small">{{.InstallNote}}</p>{{end}}
+      </section>
+      {{end}}
+
+      {{if .Screens}}
+      <section class="shots" aria-labelledby="shotsT">
+        <h2 id="shotsT" class="sec-title sm">{{$.T "screens"}}</h2>
+        <ul class="shot-row" role="list">
+          {{range $i, $s := .Screens}}<li><button class="shot" type="button" data-index="{{$i}}" data-src="{{$s}}" aria-label="{{$.T "screens"}} {{inc $i}}"><img src="{{$s}}" alt="" loading="lazy"></button></li>{{end}}
+        </ul>
+      </section>
+      {{end}}
+
+      {{if .Desc}}
+      <section class="prose-wrap" aria-labelledby="aboutT">
+        <h2 id="aboutT" class="sec-title sm">{{$.T "about"}}</h2>
+        <div class="prose">{{.Desc}}</div>
+      </section>
+      {{end}}
+
+      {{if .Changelog}}
+      <section class="prose-wrap changelog" aria-labelledby="clT">
+        <h2 id="clT" class="sec-title sm">{{$.T "changelog"}}</h2>
+        <div class="prose">{{.Changelog}}</div>
+      </section>
+      {{end}}
+    </div>
+
+    <aside class="d-side">
+      {{if .Files}}
+      <section class="panel downloads" aria-labelledby="dlT">
+        <h2 id="dlT" class="panel-title">{{$.T "downloads"}}</h2>
+        <ul class="dl-list" role="list">
+          {{range .Files}}
+          <li class="dl">
+            <div class="dl-head">
+              <div>
+                <p class="dl-label">{{.Label}}</p>
+                <p class="dl-name" dir="ltr">{{.Name}}</p>
+              </div>
+              <a class="btn-dl solid" href="{{.URL}}" download aria-label="{{$.T "download"}} {{.Label}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg><span>{{.Size}}</span></a>
+            </div>
+            {{if .SHA}}<div class="sha" dir="ltr"><span class="sha-k">SHA-256</span><code title="{{.SHA}}">{{.SHA}}</code><button class="copy mini" type="button" data-copy="{{.SHA}}" data-done="✓" aria-label="{{$.T "copy"}} SHA-256">{{$.T "copy"}}</button></div>{{end}}
+          </li>
+          {{end}}
+        </ul>
+        <p class="muted small">{{$.T "verify"}}</p>
+      </section>
+      {{end}}
+      {{if .Source}}<p class="source muted small">{{$.T "source"}}: <span dir="ltr">{{.Source}}</span></p>{{end}}
+    </aside>
+  </div>
+</article>
+
+{{if .Screens}}
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="{{$.T "screens"}}">
+  <button class="lb-btn lb-close" type="button" aria-label="{{$.T "close"}}">×</button>
+  <button class="lb-btn lb-prev" type="button" aria-label="{{$.T "prev"}}">‹</button>
+  <figure class="lb-fig"><img alt=""><figcaption class="lb-count" dir="ltr"></figcaption></figure>
+  <button class="lb-btn lb-next" type="button" aria-label="{{$.T "next"}}">›</button>
+</div>
+{{end}}
+{{end}}{{end}}

@@ -1,0 +1,46 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Vet and test
+        run: go vet ./... && go test ./...
+      - name: Build (linux amd64 + arm64, static)
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          mkdir -p dist
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath \
+              -ldflags "-s -w -X main.version=$V" -o dist/sahand-projects-linux-$arch .
+          done
+          cp install.sh dist/install.sh
+      - name: Seed content (latest releases of XrayOne, MiniMonitor, Xray-core)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export SP_DIR="$RUNNER_TEMP/seed"
+          mkdir -p "$SP_DIR/bin"
+          cp dist/sahand-projects-linux-amd64 dist/sahand-projects-linux-arm64 "$SP_DIR/bin/"
+          ./dist/sahand-projects-linux-amd64 seed "$SP_DIR"
+      - name: Offline bundle
+        run: |
+          export SP_DIR="$RUNNER_TEMP/seed"
+          ./dist/sahand-projects-linux-amd64 bundle "$PWD/dist/sahand-projects-offline-bundle.tar.gz"
+          tar tzf dist/sahand-projects-offline-bundle.tar.gz | head -n 20
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum sahand-projects-linux-amd64 sahand-projects-linux-arm64 install.sh sahand-projects-offline-bundle.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

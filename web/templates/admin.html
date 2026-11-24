@@ -1,0 +1,19 @@
+{{define "bodyclass"}}page-admin{{end}}
+{{define "nav"}}<a class="nav-link hide-sm" href="/" target="_blank" rel="noopener">{{if eq .Lang "fa"}}دیدن سایت{{else}}View site{{end}}</a><a class="nav-link" href="{{index .Admin "Path"}}logout">{{if eq .Lang "fa"}}خروج{{else}}Sign out{{end}}</a>{{end}}
+{{define "footer"}}<span hidden></span>{{end}}
+{{define "head"}}<meta name="robots" content="noindex"><link rel="stylesheet" href="/static/admin.css?v={{.AssetVer}}">{{end}}
+{{define "content"}}
+<div class="adm wrap" id="adm" data-base="{{index .Admin "Path"}}" data-lang="{{.Lang}}">
+  <aside class="adm-side">
+    <p class="eyebrow" data-t="apps"></p>
+    <ul class="adm-list" id="appList" role="list"></ul>
+    <button class="btn wide" id="newApp" type="button" data-t="newApp"></button>
+    <div class="adm-side-sep"></div>
+    <button class="side-item" id="openSite" type="button" data-t="siteSettings"></button>
+    <button class="side-item" id="openAccount" type="button" data-t="account"></button>
+  </aside>
+  <section class="adm-main" id="editor" aria-live="polite"></section>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+{{end}}
+{{define "scripts"}}<script src="/static/admin.js?v={{.AssetVer}}" defer></script>{{end}}

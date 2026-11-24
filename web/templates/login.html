@@ -1,0 +1,17 @@
+{{define "bodyclass"}}page-login{{end}}
+{{define "nav"}}<span hidden></span>{{end}}
+{{define "footer"}}<span hidden></span>{{end}}
+{{define "head"}}<meta name="robots" content="noindex"><link rel="stylesheet" href="/static/admin.css?v={{.AssetVer}}">{{end}}
+{{define "content"}}
+<section class="login wrap">
+  <form class="login-card" method="post" action="{{index .Admin "Path"}}login" autocomplete="on">
+    <p class="eyebrow">{{.SiteName}}</p>
+    <h1 class="login-title">{{if eq .Lang "fa"}}ورود به مدیریت{{else}}Sign in{{end}}</h1>
+    {{if eq (index .Admin "Err") "bad"}}<p class="flash err" role="alert">{{if eq .Lang "fa"}}نام کاربری یا رمز اشتباه است.{{else}}Wrong username or password.{{end}}</p>{{end}}
+    {{if eq (index .Admin "Err") "locked"}}<p class="flash err" role="alert">{{if eq .Lang "fa"}}تلاش‌های زیاد. {{index .Admin "Wait"}} دقیقه‌ی دیگر دوباره امتحان کنید.{{else}}Too many attempts. Try again in {{index .Admin "Wait"}} min.{{end}}</p>{{end}}
+    <label class="fld"><span>{{if eq .Lang "fa"}}نام کاربری{{else}}Username{{end}}</span><input name="user" autocomplete="username" required dir="ltr" autofocus></label>
+    <label class="fld"><span>{{if eq .Lang "fa"}}رمز عبور{{else}}Password{{end}}</span><input name="pass" type="password" autocomplete="current-password" required dir="ltr"></label>
+    <button class="btn primary wide" type="submit">{{if eq .Lang "fa"}}ورود{{else}}Sign in{{end}}</button>
+  </form>
+</section>
+{{end}}
