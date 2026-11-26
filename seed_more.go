@@ -45,6 +45,7 @@ type workSpec struct {
 	Installer             string // "raw:<path>" | "asset:<name>" | ""
 	Source                string // ref of a source tarball for `git clone` ("" = none)
 	WP                    *wpZip // WordPress theme/plugin zip built from the repo
+	Icon                  string // repo path of the app's icon (default branch); "" = none
 }
 
 const linuxFa, linuxEn = "لینوکس ", "Linux "
@@ -57,7 +58,7 @@ func linuxBins(prefix string) []assetRule {
 }
 
 var moreWorks = []workSpec{
-	{Slug: "server-desktop", Repo: "sahandfarshad/server-desktop", Kind: "server", Installer: "asset:install.sh",
+	{Slug: "server-desktop", Icon: "icon.svg", Repo: "sahandfarshad/server-desktop", Kind: "server", Installer: "asset:install.sh",
 		Name:  L{"Server Desktop", "Server Desktop"},
 		Short: L{"دسکتاپ خیلی سبک لینوکس روی سرورها، با Remote Desktop ویندوز.", "A featherweight Linux desktop on your servers, reached with Windows Remote Desktop."},
 		Desc: L{`پنل تحت وب که روی سرور اصلی نصب می‌شود و با رمز SSH روی سرورهای دیگر (یا همین سرور) دسکتاپ IceWM با xrdp نصب می‌کند.
@@ -74,7 +75,7 @@ var moreWorks = []workSpec{
 - SSH menu with ` + "`sd`" + `; the panel and RDP addresses sit at its top`},
 		Note:  L{"پنل؛ در حین نصب می‌پرسد دسکتاپ روی همین سرور هم نصب شود یا نه", "the panel; it asks whether to put a desktop on this server too"},
 		Files: linuxBins("server-desktop")},
-	{Slug: "server-firefox", Repo: "sahandfarshad/server-firefox", Kind: "server", Installer: "asset:install.sh",
+	{Slug: "server-firefox", Icon: "icon.svg", Repo: "sahandfarshad/server-firefox", Kind: "server", Installer: "asset:install.sh",
 		Name:  L{"Server Firefox", "Server Firefox"},
 		Short: L{"Firefox روی سرورهای لینوکسی، از داخل مرورگر و با SSL.", "Firefox on your Linux servers, opened in any browser over SSL."},
 		Desc: L{`پنل تحت وب برای نصب Firefox روی سرورهای دیگر با رمز SSH؛ هر سرور با دامنه‌ی خودش.
@@ -102,7 +103,7 @@ var moreWorks = []workSpec{
 - Long videos (30 minutes and more) are streamed, not loaded whole
 - ffmpeg and tesseract ship inside the ZIP; unzip it and run ` + "`FastBlur.exe`"},
 		Files: []assetRule{{Re: `windows.*\.zip$`, Platform: "windows", Arch: "x64", Label: L{"ویندوز ۶۴ بیتی", "Windows x64"}}}},
-	{Slug: "smart-notes", Repo: "sahandfarshad/smart-notes", Kind: "app", Installer: "raw:install.sh", RawRef: "main",
+	{Slug: "smart-notes", Icon: "icon.svg", Repo: "sahandfarshad/smart-notes", Kind: "app", Installer: "raw:install.sh", RawRef: "main",
 		Extra: []extraAsset{{"sahandfarshad/smart-notes", "server-image", "smart-notes-image-amd64.tar.gz"}, {"sahandfarshad/smart-notes", "server-image", "smart-notes-image-arm64.tar.gz"}},
 		Name:  L{"دفترچه هوشمند", "Smart Notes"},
 		Short: L{"هر چیزی را کوتاه بنویس؛ هوش مصنوعی دسته، عنوان و تگ می‌سازد.", "Jot anything down; AI files it with a category, title and tags."},
@@ -122,42 +123,6 @@ var moreWorks = []workSpec{
 To install the server without the international internet, Docker must already be on the server; the app image comes from this site.`},
 		Note:  L{"سرور (Docker)", "the server (Docker)"},
 		Files: []assetRule{{Re: `\.apk$`, Platform: "android", Label: L{"اندروید APK", "Android APK"}}}},
-	{Slug: "saayeh-theme", Repo: "sahandfarshad/saayeh-theme", Kind: "tool",
-		WP:    &wpZip{Ref: "main", Folder: "saayeh", Name: "saayeh.zip", Label: L{"پوسته‌ی وردپرس (ZIP)", "WordPress theme (ZIP)"}},
-		Name:  L{"پوسته‌ی سایه", "Saayeh Theme"},
-		Short: L{"پوسته‌ی فروشگاهی مینیمال و راست‌چین ووکامرس برای پوشاک.", "A minimal right-to-left WooCommerce theme for clothing stores."},
-		Desc: L{`پوسته با فونت وزیرمتن، رنگ‌های گرم و تایپوگرافی درشت.
-
-- کشوی سبد خرید، علاقه‌مندی‌ها بدون افزونه، جستجوی زنده
-- فیلتر سایز، رنگ و قیمت؛ تسویه‌حساب مرحله‌ای با فیلدهای ایرانی
-- درگاه زرین‌پال داخلی
-- پیش‌نیاز: وردپرس 6.4+، PHP 7.4+، ووکامرس 8+
-
-نصب: پیشخوان وردپرس ← نمایش ← پوسته‌ها ← افزودن ← بارگذاری پوسته.`,
-			`A theme with the Vazirmatn font, warm colours and large type.
-
-- Cart drawer, wishlist without a plugin, live search
-- Size, colour and price filters; step-by-step checkout with Iranian fields
-- Built-in Zarinpal gateway
-- Needs WordPress 6.4+, PHP 7.4+, WooCommerce 8+
-
-Install: WordPress dashboard → Appearance → Themes → Add → Upload theme.`}},
-	{Slug: "saayeh-demo-importer", Repo: "sahandfarshad/saayeh-demo-importer", Kind: "tool",
-		WP:    &wpZip{Ref: "main", Folder: "saayeh-demo-importer", Name: "saayeh-demo-importer.zip", Label: L{"افزونه‌ی وردپرس (ZIP)", "WordPress plugin (ZIP)"}},
-		Name:  L{"درون‌ریز دمو سایه", "Saayeh Demo Importer"},
-		Short: L{"درون‌ریزی یک‌کلیکی دموی پوسته‌ی سایه، و حذف کامل آن با یک دکمه.", "One-click import of the Saayeh theme demo — and a clean one-click removal."},
-		Desc: L{`افزونه‌ی وردپرس برای محصولات متغیر ووکامرس، دسته‌ها، ویژگی‌ها، برگه‌ها، نوشته‌ها، منوها، تنظیمات قالب، کوپن‌ها و حمل‌ونقل.
-
-- رابط فارسی و راست‌چین
-- درون‌ریزی مرحله‌به‌مرحله با نوار پیشرفت و «تلاش دوباره»؛ بعد از قطعی ادامه می‌دهد
-- اجرای دوباره چیزی را تکراری نمی‌سازد
-- پشتیبان از تنظیمات و بازگردانی کامل هنگام حذف دمو`,
-			`A WordPress plugin for WooCommerce variable products, categories, attributes, pages, posts, menus, theme settings, coupons and shipping.
-
-- Persian right-to-left interface
-- Step-by-step import with progress and Retry; resumes after an interruption
-- Running it again creates no duplicates
-- Settings are backed up and fully restored when the demo is removed`}},
 	{Slug: "blendartai", Repo: "sahand363/blendartai", Kind: "server", Installer: "raw:scripts/install.sh", RawRef: "main",
 		Name:  L{"Blendartai", "Blendartai"},
 		Short: L{"ترکیب‌گر تصویر با هوش مصنوعی: تصویر اول به سبک تصویر دوم.", "A self-hosted AI image mixer: the first image, in the style of the second."},
@@ -180,7 +145,7 @@ Install: WordPress dashboard → Appearance → Themes → Add → Upload theme.
 
 Install it on **both servers** (Ubuntu/Debian, as root).`},
 		Files: []assetRule{{Re: `^checkspoof$`, Platform: "linux", Arch: "x64", Label: L{linuxFa + "x64", linuxEn + "x64"}}, {Re: `^checkspoof-arm64$`, Platform: "linux", Arch: "arm64", Label: L{linuxFa + "arm64", linuxEn + "arm64"}}}},
-	{Slug: "loadinme", Repo: "sahand363/loadinme", Kind: "server", Installer: "raw:install.sh", RawRef: "main",
+	{Slug: "loadinme", Icon: "docs/icon.png", Repo: "sahand363/loadinme", Kind: "server", Installer: "raw:install.sh", RawRef: "main",
 		Name:  L{"LoadInMe", "LoadInMe"},
 		Short: L{"اشتراک فایل و متن از VPS خودتان؛ فایل‌ها چپ، کلیپ‌بورد راست.", "Share files and text from your own VPS — files on the left, a clipboard on the right."},
 		Desc: L{`یک صفحه‌ی وب با ورود امن.
@@ -212,7 +177,7 @@ Install it on **both servers** (Ubuntu/Debian, as root).`},
 - mIRC-style rooms with one OP in charge
 - Management menu with ` + "`nokhodichat`"},
 		Files: []assetRule{{Re: `linux-amd64\.tar\.gz$`, Platform: "linux", Arch: "x64", Label: L{linuxFa + "x64", linuxEn + "x64"}}}},
-	{Slug: "sahand-cortext", Repo: "sahand363/sahand-cortext", Kind: "server", Installer: "raw:install.sh", RawRef: "main", Source: "main",
+	{Slug: "sahand-cortext", Icon: "docs/icon.png", Repo: "sahand363/sahand-cortext", Kind: "server", Installer: "raw:install.sh", RawRef: "main", Source: "main",
 		Name:  L{"Sahand-CorText", "Sahand-CorText"},
 		Short: L{"فضای کاری شخصی و امن هوش مصنوعی روی سرور اوبونتوی خودتان.", "A private, single-user AI workspace on your own Ubuntu server."},
 		Desc: L{`مرورگر فقط با سرور خودتان حرف می‌زند و درخواست‌ها به سرویس‌های هوش مصنوعی از سمت سرور فرستاده می‌شوند تا IP شما پنهان بماند.
@@ -226,7 +191,7 @@ Install it on **both servers** (Ubuntu/Debian, as root).`},
 - Multi-model orchestration, a skills engine that learns from web pages, Telegram bots and personas
 - Companion Android app: CorText Chat`},
 		Files: []assetRule{{Re: `^sahand-cortext$`, Platform: "linux", Arch: "x64", Label: L{linuxFa + "x64", linuxEn + "x64"}}, {Re: `^sahand-cortext-arm64$`, Platform: "linux", Arch: "arm64", Label: L{linuxFa + "arm64", linuxEn + "arm64"}}}},
-	{Slug: "cortext-chat", Repo: "sahand363/sahand-cortext-android", Kind: "app",
+	{Slug: "cortext-chat", Icon: "docs/icon.png", Repo: "sahand363/sahand-cortext-android", Kind: "app",
 		Name:  L{"CorText Chat", "CorText Chat"},
 		Short: L{"اپ اندروید برای چت اصلی Sahand-CorText.", "The Android app for Sahand-CorText's main chat."},
 		Desc: L{`کلاینتی مینیمال فقط برای چت اصلی هاب Sahand-CorText؛ بقیه‌ی امکانات در پنل وب می‌مانند. برای استفاده، یک هاب Sahand-CorText در حال اجرا لازم است.
@@ -275,7 +240,7 @@ Install it on **both servers** (Ubuntu/Debian, as root).`},
 
 The Master panel needs Caddy, which comes from Caddy's own repository.`},
 		Files: linuxBins("sahand-tunnel")},
-	{Slug: "zimzim", Repo: "sahand363/zimzim", Kind: "server", Installer: "raw:install.sh", RawRef: "main",
+	{Slug: "zimzim", Icon: "web/icon.svg", Repo: "sahand363/zimzim", Kind: "server", Installer: "raw:install.sh", RawRef: "main",
 		Name:  L{"ZimZim", "ZimZim"},
 		Short: L{"بی‌سیم کوچک خودمیزبان: لینک مخفی برای هر نفر، فشار بده و حرف بزن.", "A tiny self-hosted walkie-talkie: a secret link for everyone, hold to talk."},
 		Desc: L{`یک فایل اجرایی Go، بدون پایگاه داده و بدون حساب ابری.
@@ -414,6 +379,9 @@ func seedWork(st *Store, s workSpec) (*App, error) {
 		a.Files = []File{f}
 		a.Updated = today()
 		a.Version = wpVersion(filepath.Join(dir, s.WP.Name))
+	}
+	if s.Icon != "" {
+		repoIcon(st, s.Slug, s.Repo, s.Icon, a)
 	}
 	if s.Installer != "" {
 		var sh, self string
@@ -565,4 +533,16 @@ func withShim(sh, slug, self string) string {
 		return sh[:i+1] + shim + sh[i+1:]
 	}
 	return "#!/usr/bin/env bash\n" + shim + sh
+}
+
+// repoIcon mirrors the icon kept in the app's repository; an app without
+// one simply shows its initial.
+func repoIcon(st *Store, slug, repo, p string, a *App) bool {
+	name := "icon" + strings.ToLower(path.Ext(p))
+	if _, _, err := ghFile("https://raw.githubusercontent.com/"+repo+"/HEAD/"+p, st.MediaDir(slug), name); err != nil {
+		fmt.Fprintln(os.Stderr, "  (no icon for "+slug+": "+err.Error()+")")
+		return false
+	}
+	a.Icon = name
+	return true
 }

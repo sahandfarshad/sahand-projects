@@ -47,11 +47,11 @@ The binary and all content come from that server; nothing touches GitHub. The co
 bash <(curl -fsSL https://github.com/sahandfarshad/sahand-projects/releases/latest/download/install.sh)
 ```
 
-آخرین نسخه را از Releases می‌گیرد، همراه با همه‌ی کارهای سهند (XrayOne، MiniMonitor، Server Desktop، Server Firefox، FastBlur، دفترچه هوشمند، پوسته‌ی سایه و افزونه‌اش، و ریپوهای sahand363: Blendartai، CheckSpoof، LoadInMe، اتاق نخودی، Sahand-CorText و اپ اندرویدش، سهند میرور و همراهش، Sahand Tunnel، ZimZim) و Xray-core.
-It takes the latest release with all of Sahand's works (XrayOne, MiniMonitor, Server Desktop, Server Firefox, FastBlur, Smart Notes, the Saayeh theme and its demo importer, and the sahand363 repos: Blendartai, CheckSpoof, LoadInMe, Nokhodi Chat, Sahand-CorText and its Android app, Sahand Mirror and its companion, Sahand Tunnel, ZimZim) plus Xray-core.
+آخرین نسخه را از Releases می‌گیرد، همراه با همه‌ی کارهای سهند (XrayOne، MiniMonitor، Server Desktop، Server Firefox، FastBlur، دفترچه هوشمند، و ریپوهای sahand363: Blendartai، CheckSpoof، LoadInMe، اتاق نخودی، Sahand-CorText و اپ اندرویدش، سهند میرور و همراهش، Sahand Tunnel، ZimZim) و Xray-core.
+It takes the latest release with all of Sahand's works (XrayOne, MiniMonitor, Server Desktop, Server Firefox, FastBlur, Smart Notes, and the sahand363 repos: Blendartai, CheckSpoof, LoadInMe, Nokhodi Chat, Sahand-CorText and its Android app, Sahand Mirror and its companion, Sahand Tunnel, ZimZim) plus Xray-core.
 
-سرورهای قبلی: منوی ۱۰ (Update) بعد از به‌روزرسانی می‌پرسد برنامه‌های تازه اضافه شوند یا نه؛ یا `sahand-projects add-apps`. برنامه‌ها و ویرایش‌های موجود دست نمی‌خورند.
-Existing servers: menu 10 (Update) offers to add the new apps afterwards, or run `sahand-projects add-apps`. Apps already there, and your edits, stay as they are.
+سرورهای قبلی: منوی ۱۰ (Update) بعد از به‌روزرسانی می‌پرسد برنامه‌های تازه اضافه شوند یا نه؛ یا `sahand-projects add-apps`. برنامه‌ها و ویرایش‌های موجود دست نمی‌خورند؛ فقط برنامه‌هایی که آیکون ندارند آیکون می‌گیرند و پوسته‌ی سایه و ایمپورترش از لیست برداشته می‌شوند.
+Existing servers: menu 10 (Update) offers to add the new apps afterwards, or run `sahand-projects add-apps`. Apps already there, and your edits, stay as they are; apps without an icon get one, and the Saayeh theme and its importer are taken off the list.
 
 ---
 

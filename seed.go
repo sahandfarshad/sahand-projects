@@ -230,10 +230,12 @@ func seedXrayOne(st *Store) (*App, error) {
 	if readme, err := ghText("https://raw.githubusercontent.com/" + gh + "/" + r.Tag + "/README.md"); err == nil {
 		a.Changelog = changelogFromReadme(readme, 4)
 	}
-	if err := writeSeedFile(filepath.Join(st.MediaDir("xray-one"), "icon.svg"), "xray-one.svg"); err != nil {
-		return nil, err
+	if !repoIcon(st, "xray-one", gh, "icon.svg", a) {
+		if err := writeSeedFile(filepath.Join(st.MediaDir("xray-one"), "icon.svg"), "xray-one.svg"); err != nil {
+			return nil, err
+		}
+		a.Icon = "icon.svg"
 	}
-	a.Icon = "icon.svg"
 	return a, nil
 }
 

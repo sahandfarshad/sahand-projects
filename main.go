@@ -18,7 +18,7 @@ import (
 	"golang.org/x/term"
 )
 
-var version = "0.3.0"
+var version = "0.3.1"
 
 const (
 	repo    = "sahandfarshad/sahand-projects"
@@ -80,7 +80,7 @@ func main() {
 		} else if n, err := addNewApps(dir, args[0]); err != nil {
 			fatal("add-apps failed: " + err.Error())
 		} else {
-			fmt.Printf("  %d new apps added.\n", n)
+			fmt.Printf("  %d changes (new apps, icons, retired apps).\n", n)
 		}
 		fmt.Println("  Restart the service to show them: systemctl restart sahand-projects")
 	case "seed":

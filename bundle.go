@@ -116,8 +116,17 @@ func importContent(dir, src string) error {
 	return nil
 }
 
+// retiredApps were shipped by an earlier bundle and taken off the list later;
+// add-apps removes them, but only the copies the bundle put there.
+var retiredApps = map[string]string{
+	"saayeh-theme":         "github.com/sahandfarshad/saayeh-theme",
+	"saayeh-demo-importer": "github.com/sahandfarshad/saayeh-demo-importer",
+}
+
 // addNewApps copies in only the apps this server does not have yet; apps
-// already here, and every edit made to them, stay as they are.
+// already here, and every edit made to them, stay as they are. It also gives
+// an existing app the bundle's icon when the app has none yet, and removes
+// retired apps. It returns how many changes it made.
 func addNewApps(dir, src string) (int, error) {
 	stage, c, _, err := stageContent(dir, src)
 	if stage != "" {
@@ -130,32 +139,57 @@ func addNewApps(dir, src string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	have := map[string]bool{}
+	changed := 0
+	kept := st.C.Apps[:0]
 	for _, a := range st.C.Apps {
-		have[a.Slug] = true
+		if src, ok := retiredApps[a.Slug]; ok && a.Source == src {
+			os.RemoveAll(st.AppDir(a.Slug))
+			changed++
+			fmt.Println("  - " + a.Name.Get("en") + " (no longer listed)")
+			continue
+		}
+		kept = append(kept, a)
 	}
-	added := 0
+	st.C.Apps = kept
+	have := map[string]*App{}
+	for _, a := range st.C.Apps {
+		have[a.Slug] = a
+	}
 	for _, a := range c.Apps {
-		if have[a.Slug] || !slugRe.MatchString(a.Slug) {
+		if !slugRe.MatchString(a.Slug) {
+			continue
+		}
+		if cur := have[a.Slug]; cur != nil {
+			if cur.Icon == "" && a.Icon != "" && !strings.ContainsAny(a.Icon, "/\\") {
+				from := filepath.Join(stage, "files", a.Slug, "media", a.Icon)
+				if b, err := os.ReadFile(from); err == nil {
+					os.MkdirAll(st.MediaDir(a.Slug), 0o755)
+					if os.WriteFile(filepath.Join(st.MediaDir(a.Slug), a.Icon), b, 0o644) == nil {
+						cur.Icon = a.Icon
+						changed++
+						fmt.Println("  * " + cur.Name.Get("en") + ": icon added")
+					}
+				}
+			}
 			continue
 		}
 		dst := st.AppDir(a.Slug)
 		os.RemoveAll(dst)
 		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-			return added, err
+			return changed, err
 		}
 		if err := os.Rename(filepath.Join(stage, "files", a.Slug), dst); err != nil && !os.IsNotExist(err) {
-			return added, err
+			return changed, err
 		}
 		st.C.Apps = append(st.C.Apps, a)
-		have[a.Slug] = true
-		added++
+		have[a.Slug] = a
+		changed++
 		fmt.Println("  + " + a.Name.Get("en"))
 	}
-	if added == 0 {
+	if changed == 0 {
 		return 0, nil
 	}
-	return added, st.SaveContent()
+	return changed, st.SaveContent()
 }
 
 // latestBundle downloads the newest offline bundle from GitHub and checks

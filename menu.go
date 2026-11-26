@@ -271,7 +271,7 @@ func runMenu(dir string) {
 				} else {
 					fmt.Println("  Content copied.")
 				}
-			} else if src == "" && yes("Also add apps that are new in the latest release? (your apps and edits stay as they are)") {
+			} else if src == "" && yes("Also bring in new apps and missing icons from the latest release? (your apps and edits stay as they are)") {
 				addFromLatest(dir)
 			}
 			restartService()
@@ -507,8 +507,8 @@ func addFromLatest(dir string) {
 	case err != nil:
 		fmt.Println("  Adding apps failed:", err)
 	case n == 0:
-		fmt.Println("  No new apps; everything is already here.")
+		fmt.Println("  Nothing to add; everything is already here.")
 	default:
-		fmt.Printf("  %d new apps added.\n", n)
+		fmt.Printf("  %d changes (new apps, icons, retired apps).\n", n)
 	}
 }
