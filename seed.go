@@ -2,7 +2,8 @@ package main
 
 // `sahand-projects seed <dir>` builds the starter content from the latest
 // GitHub releases (run at bundle-build time, never committed): XrayOne,
-// MiniMonitor, and Xray-core (unlisted, for XrayOne's step-one installer).
+// MiniMonitor, the works in seed_more.go, and Xray-core (unlisted, for
+// XrayOne's step-one installer).
 
 import (
 	"crypto/sha256"
@@ -27,6 +28,7 @@ var seedFS embed.FS
 
 type ghRelease struct {
 	Tag       string `json:"tag_name"`
+	Name      string `json:"name"`
 	Published string `json:"published_at"`
 	Assets    []struct {
 		Name string `json:"name"`
@@ -46,10 +48,23 @@ func ghGet(u string) (*http.Response, error) {
 		}
 		return ghClient.Do(req)
 	}
-	resp, err := do(true)
-	if err == nil && resp.StatusCode == http.StatusUnauthorized { // a bad token: public repos work without one
-		resp.Body.Close()
-		resp, err = do(false)
+	var resp *http.Response
+	var err error
+	for try := 0; try < 4; try++ { // GitHub has short hiccups (502/503); retry them
+		if try > 0 {
+			time.Sleep(time.Duration(try*3) * time.Second)
+		}
+		resp, err = do(true)
+		if err == nil && resp.StatusCode == http.StatusUnauthorized { // a bad token: public repos work without one
+			resp.Body.Close()
+			resp, err = do(false)
+		}
+		if err == nil && resp.StatusCode < 500 {
+			break
+		}
+		if err == nil && try < 3 {
+			resp.Body.Close()
+		}
 	}
 	if err != nil {
 		return nil, err
@@ -147,10 +162,21 @@ func buildSeed(out string) error {
 	if err != nil {
 		return fmt.Errorf("Xray-core: %w", err)
 	}
-	c.Apps = []*App{xo, mm, xc}
+	c.Apps = []*App{xo, mm}
+	seeded := map[string]bool{xo.Slug: true, mm.Slug: true, xc.Slug: true}
+	for _, w := range moreWorks {
+		fmt.Println(w.Name.En)
+		a, err := seedWork(st, w)
+		if err != nil {
+			return fmt.Errorf("%s: %w", w.Name.En, err)
+		}
+		c.Apps = append(c.Apps, a)
+		seeded[a.Slug] = true
+	}
+	c.Apps = append(c.Apps, xc)
 	// apps added by hand earlier stay, after the seeded ones
 	for _, a := range st.C.Apps {
-		if a.Slug != xo.Slug && a.Slug != mm.Slug && a.Slug != xc.Slug {
+		if !seeded[a.Slug] {
 			c.Apps = append(c.Apps, a)
 		}
 	}

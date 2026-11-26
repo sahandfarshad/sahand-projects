@@ -271,6 +271,8 @@ func runMenu(dir string) {
 				} else {
 					fmt.Println("  Content copied.")
 				}
+			} else if src == "" && yes("Also add apps that are new in the latest release? (your apps and edits stay as they are)") {
+				addFromLatest(dir)
 			}
 			restartService()
 			fmt.Println("  Done. Run `sp` again to open the new menu.")
@@ -491,4 +493,22 @@ func uninstall(dir string, ask bool) bool {
 	os.Remove(binPath)
 	fmt.Println("  Sahand's Projects removed.")
 	return true
+}
+
+func addFromLatest(dir string) {
+	p, err := latestBundle(dir)
+	if err != nil {
+		fmt.Println("  Could not get the app bundle:", err)
+		return
+	}
+	defer os.Remove(p)
+	n, err := addNewApps(dir, p)
+	switch {
+	case err != nil:
+		fmt.Println("  Adding apps failed:", err)
+	case n == 0:
+		fmt.Println("  No new apps; everything is already here.")
+	default:
+		fmt.Printf("  %d new apps added.\n", n)
+	}
 }

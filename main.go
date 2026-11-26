@@ -18,7 +18,7 @@ import (
 	"golang.org/x/term"
 )
 
-var version = "0.2.0"
+var version = "0.3.0"
 
 const (
 	repo    = "sahandfarshad/sahand-projects"
@@ -73,6 +73,16 @@ func main() {
 		if err := importContent(dir, args[0]); err != nil {
 			fatal("import failed: " + err.Error())
 		}
+	case "add-apps":
+		// new apps from the latest release (or a bundle / another server), keeping existing ones
+		if len(args) == 0 {
+			addFromLatest(dir)
+		} else if n, err := addNewApps(dir, args[0]); err != nil {
+			fatal("add-apps failed: " + err.Error())
+		} else {
+			fmt.Printf("  %d new apps added.\n", n)
+		}
+		fmt.Println("  Restart the service to show them: systemctl restart sahand-projects")
 	case "seed":
 		out := dir
 		if len(args) > 0 {
@@ -107,7 +117,7 @@ func main() {
 	case "version", "-v", "--version":
 		fmt.Println("Sahand's Projects", version)
 	default:
-		fmt.Println("usage: sahand-projects [menu|serve|init|info|import|seed|bundle|update|uninstall|version]")
+		fmt.Println("usage: sahand-projects [menu|serve|init|info|import|add-apps|seed|bundle|update|uninstall|version]")
 		os.Exit(2)
 	}
 }

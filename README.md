@@ -47,8 +47,11 @@ The binary and all content come from that server; nothing touches GitHub. The co
 bash <(curl -fsSL https://github.com/sahandfarshad/sahand-projects/releases/latest/download/install.sh)
 ```
 
-آخرین نسخه را از Releases می‌گیرد و برنامه‌های اولیه (XrayOne، MiniMonitor، Xray-core) را از آخرین انتشار هر کدام دانلود می‌کند.
-It takes the latest release and downloads the starter apps (XrayOne, MiniMonitor, Xray-core) from their latest releases.
+آخرین نسخه را از Releases می‌گیرد، همراه با همه‌ی کارهای سهند (XrayOne، MiniMonitor، Server Desktop، Server Firefox، FastBlur، دفترچه هوشمند، پوسته‌ی سایه و افزونه‌اش، و ریپوهای sahand363: Blendartai، CheckSpoof، LoadInMe، اتاق نخودی، Sahand-CorText و اپ اندرویدش، سهند میرور و همراهش، Sahand Tunnel، ZimZim) و Xray-core.
+It takes the latest release with all of Sahand's works (XrayOne, MiniMonitor, Server Desktop, Server Firefox, FastBlur, Smart Notes, the Saayeh theme and its demo importer, and the sahand363 repos: Blendartai, CheckSpoof, LoadInMe, Nokhodi Chat, Sahand-CorText and its Android app, Sahand Mirror and its companion, Sahand Tunnel, ZimZim) plus Xray-core.
+
+سرورهای قبلی: منوی ۱۰ (Update) بعد از به‌روزرسانی می‌پرسد برنامه‌های تازه اضافه شوند یا نه؛ یا `sahand-projects add-apps`. برنامه‌ها و ویرایش‌های موجود دست نمی‌خورند.
+Existing servers: menu 10 (Update) offers to add the new apps afterwards, or run `sahand-projects add-apps`. Apps already there, and your edits, stay as they are.
 
 ---
 
@@ -76,7 +79,7 @@ Run `sp` (or `sahand-projects`). The header shows the site address (`http://IP:P
 
 **SSL:** the domain must point at the server and port 80 must be free and reachable for about a minute (HTTP-01). The site then serves HTTPS on **the same port you chose**; plain http requests on that port are redirected. The certificate renews itself 30 days before expiry. If issuing fails, nothing changes and the exact reason is shown.
 
-Commands: `sahand-projects [menu|serve|init|info|import|seed|bundle|update|uninstall|version]`.
+Commands: `sahand-projects [menu|serve|init|info|import|add-apps|seed|bundle|update|uninstall|version]`.
 
 ---
 
@@ -104,6 +107,8 @@ Commands are built from the address the visitor used (Host and `X-Forwarded-Prot
 | `/dl/…` | binaries, `SHA256SUMS` and `content.tar.gz` for clones and updates |
 
 XrayOne's page shows two steps: first `/i/xray-core` (installs Xray-core from this site in the layout of the official XTLS script, which XrayOne expects), then `/i/xray-one` (XrayOne's own `install.sh`, pointed at this site, checksum check kept).
+
+Every other installer is the app's own script with a short shim at its top: `curl`, `wget` and `git clone` send each GitHub address (release assets, the releases API, raw files, the source) to this site instead, so the script itself runs unchanged. What lives outside GitHub (Docker for Smart Notes, Caddy for Sahand Tunnel) still needs its own source.
 
 ### مدیریت / Admin
 

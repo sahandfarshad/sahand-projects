@@ -94,62 +94,13 @@ func exportBundle(dir, out string) (string, error) {
 // importContent replaces this server's content (content.json + files/) with
 // the content from a tar.gz, a directory, or another server's URL.
 func importContent(dir, src string) error {
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
+	stage, c, cj, err := stageContent(dir, src)
+	if stage != "" {
+		defer os.RemoveAll(stage)
 	}
-	stage, err := os.MkdirTemp(dir, ".import-")
 	if err != nil {
 		return err
 	}
-	defer os.RemoveAll(stage)
-
-	switch {
-	case strings.HasPrefix(src, "http://") || strings.HasPrefix(src, "https://"):
-		u := strings.TrimRight(src, "/")
-		if !strings.HasSuffix(u, ".tar.gz") {
-			u += "/dl/content.tar.gz"
-		}
-		fmt.Println("  Downloading content from " + u + " …")
-		resp, err := (&http.Client{Timeout: 2 * time.Hour}).Get(u)
-		if err != nil {
-			return err
-		}
-		defer resp.Body.Close()
-		if resp.StatusCode != 200 {
-			return errors.New(u + ": " + resp.Status)
-		}
-		if err := untarContent(resp.Body, stage); err != nil {
-			return err
-		}
-	default:
-		fi, err := os.Stat(src)
-		if err != nil {
-			return err
-		}
-		if fi.IsDir() {
-			if err := copyTree(src, stage); err != nil {
-				return err
-			}
-		} else {
-			f, err := os.Open(src)
-			if err != nil {
-				return err
-			}
-			defer f.Close()
-			if err := untarContent(f, stage); err != nil {
-				return err
-			}
-		}
-	}
-	cj, err := os.ReadFile(filepath.Join(stage, "content.json"))
-	if err != nil {
-		return errors.New("no content.json in the source")
-	}
-	var c Content
-	if err := json.Unmarshal(cj, &c); err != nil {
-		return errors.New("content.json: " + err.Error())
-	}
-	_ = os.MkdirAll(filepath.Join(stage, "files"), 0o755)
 	old := filepath.Join(dir, "files.old")
 	os.RemoveAll(old)
 	_ = os.Rename(filepath.Join(dir, "files"), old)
@@ -163,6 +114,150 @@ func importContent(dir, src string) error {
 	os.RemoveAll(old)
 	fmt.Printf("  %d apps imported.\n", len(c.Apps))
 	return nil
+}
+
+// addNewApps copies in only the apps this server does not have yet; apps
+// already here, and every edit made to them, stay as they are.
+func addNewApps(dir, src string) (int, error) {
+	stage, c, _, err := stageContent(dir, src)
+	if stage != "" {
+		defer os.RemoveAll(stage)
+	}
+	if err != nil {
+		return 0, err
+	}
+	st, err := OpenStore(dir)
+	if err != nil {
+		return 0, err
+	}
+	have := map[string]bool{}
+	for _, a := range st.C.Apps {
+		have[a.Slug] = true
+	}
+	added := 0
+	for _, a := range c.Apps {
+		if have[a.Slug] || !slugRe.MatchString(a.Slug) {
+			continue
+		}
+		dst := st.AppDir(a.Slug)
+		os.RemoveAll(dst)
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			return added, err
+		}
+		if err := os.Rename(filepath.Join(stage, "files", a.Slug), dst); err != nil && !os.IsNotExist(err) {
+			return added, err
+		}
+		st.C.Apps = append(st.C.Apps, a)
+		have[a.Slug] = true
+		added++
+		fmt.Println("  + " + a.Name.Get("en"))
+	}
+	if added == 0 {
+		return 0, nil
+	}
+	return added, st.SaveContent()
+}
+
+// latestBundle downloads the newest offline bundle from GitHub and checks
+// it against the release's SHA256SUMS.
+func latestBundle(dir string) (string, error) {
+	base := "https://github.com/" + repo + "/releases/latest/download"
+	sums, err := httpGet(base+"/SHA256SUMS", 1<<16)
+	if err != nil {
+		return "", err
+	}
+	want := sumFor(sums, bundleName)
+	if want == "" {
+		return "", errors.New("the latest release has no offline bundle")
+	}
+	fmt.Println("  Downloading the latest app bundle from GitHub …")
+	resp, err := (&http.Client{Timeout: 2 * time.Hour}).Get(base + "/" + bundleName)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return "", errors.New(bundleName + ": " + resp.Status)
+	}
+	f, err := os.CreateTemp(dir, ".bundle-*.tar.gz")
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	if _, err := io.Copy(f, resp.Body); err != nil {
+		os.Remove(f.Name())
+		return "", err
+	}
+	if got, err := fileSHA256(f.Name()); err != nil || got != want {
+		os.Remove(f.Name())
+		return "", errors.New("the bundle's checksum does not match SHA256SUMS")
+	}
+	return f.Name(), nil
+}
+
+// stageContent unpacks src into a temp dir under dir and reads its content.json.
+func stageContent(dir, src string) (string, *Content, []byte, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", nil, nil, err
+	}
+	stage, err := os.MkdirTemp(dir, ".import-")
+	if err != nil {
+		return "", nil, nil, err
+	}
+	c, cj, err := fillStage(stage, src)
+	return stage, c, cj, err
+}
+
+func fillStage(stage, src string) (*Content, []byte, error) {
+
+	switch {
+	case strings.HasPrefix(src, "http://") || strings.HasPrefix(src, "https://"):
+		u := strings.TrimRight(src, "/")
+		if !strings.HasSuffix(u, ".tar.gz") {
+			u += "/dl/content.tar.gz"
+		}
+		fmt.Println("  Downloading content from " + u + " …")
+		resp, err := (&http.Client{Timeout: 2 * time.Hour}).Get(u)
+		if err != nil {
+			return nil, nil, err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != 200 {
+			return nil, nil, errors.New(u + ": " + resp.Status)
+		}
+		if err := untarContent(resp.Body, stage); err != nil {
+			return nil, nil, err
+		}
+	default:
+		fi, err := os.Stat(src)
+		if err != nil {
+			return nil, nil, err
+		}
+		if fi.IsDir() {
+			if err := copyTree(src, stage); err != nil {
+				return nil, nil, err
+			}
+		} else {
+			f, err := os.Open(src)
+			if err != nil {
+				return nil, nil, err
+			}
+			defer f.Close()
+			if err := untarContent(f, stage); err != nil {
+				return nil, nil, err
+			}
+		}
+	}
+	cj, err := os.ReadFile(filepath.Join(stage, "content.json"))
+	if err != nil {
+		return nil, nil, errors.New("no content.json in the source")
+	}
+	var c Content
+	if err := json.Unmarshal(cj, &c); err != nil {
+		return nil, nil, errors.New("content.json: " + err.Error())
+	}
+	_ = os.MkdirAll(filepath.Join(stage, "files"), 0o755)
+	return &c, cj, nil
 }
 
 // untarContent extracts content.json and files/… from a tar.gz whose

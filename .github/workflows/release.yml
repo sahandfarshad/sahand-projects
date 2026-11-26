@@ -23,7 +23,7 @@ jobs:
               -ldflags "-s -w -X main.version=$V" -o dist/sahand-projects-linux-$arch .
           done
           cp install.sh dist/install.sh
-      - name: Seed content (latest releases of XrayOne, MiniMonitor, Xray-core)
+      - name: Seed content (latest releases of all of Sahand's works and Xray-core)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
