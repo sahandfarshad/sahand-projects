@@ -29,16 +29,17 @@ type L struct {
 }
 
 func (l L) Get(lang string) string {
-	if lang == "en" {
-		if l.En != "" {
-			return l.En
+	// content is written in Persian and English; every other language shows English
+	if lang == "fa" {
+		if l.Fa != "" {
+			return l.Fa
 		}
-		return l.Fa
+		return l.En
 	}
-	if l.Fa != "" {
-		return l.Fa
+	if l.En != "" {
+		return l.En
 	}
-	return l.En
+	return l.Fa
 }
 
 type File struct {

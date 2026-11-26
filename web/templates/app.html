@@ -10,7 +10,7 @@
       <p class="d-short">{{.Short}}</p>
       <div class="d-meta">
         {{if .Platforms}}<ul class="plats" role="list">{{range .Platforms}}<li class="plat plat-{{.Key}}">{{.Label}}</li>{{end}}</ul>{{end}}
-        {{if .Updated}}<span class="muted small">{{$.T "updated"}} <bdi>{{.Updated}}</bdi></span>{{end}}
+        {{if .Updated}}<span class="muted small">{{$.T "updated"}} <time class="dt" datetime="{{.UpdatedISO}}">{{.Updated}}</time></span>{{end}}
       </div>
     </div>
   </header>
@@ -49,14 +49,14 @@
       {{if .Desc}}
       <section class="prose-wrap" aria-labelledby="aboutT">
         <h2 id="aboutT" class="sec-title sm">{{$.T "about"}}</h2>
-        <div class="prose">{{.Desc}}</div>
+        <div class="prose" dir="auto">{{.Desc}}</div>
       </section>
       {{end}}
 
       {{if .Changelog}}
       <section class="prose-wrap changelog" aria-labelledby="clT">
         <h2 id="clT" class="sec-title sm">{{$.T "changelog"}}</h2>
-        <div class="prose">{{.Changelog}}</div>
+        <div class="prose" dir="auto">{{.Changelog}}</div>
       </section>
       {{end}}
     </div>

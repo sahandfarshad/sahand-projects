@@ -1,5 +1,5 @@
 {{define "bodyclass"}}page-admin{{end}}
-{{define "nav"}}<a class="nav-link hide-sm" href="/" target="_blank" rel="noopener">{{if eq .Lang "fa"}}دیدن سایت{{else}}View site{{end}}</a><a class="nav-link" href="{{index .Admin "Path"}}logout">{{if eq .Lang "fa"}}خروج{{else}}Sign out{{end}}</a>{{end}}
+{{define "nav"}}<a class="nav-link hide-sm" href="/" target="_blank" rel="noopener">{{.T "viewSite"}}</a><a class="nav-link" href="{{index .Admin "Path"}}logout">{{.T "signOut"}}</a>{{end}}
 {{define "footer"}}<span hidden></span>{{end}}
 {{define "head"}}<meta name="robots" content="noindex"><link rel="stylesheet" href="/static/admin.css?v={{.AssetVer}}">{{end}}
 {{define "content"}}
@@ -15,5 +15,6 @@
   <section class="adm-main" id="editor" aria-live="polite"></section>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<script type="application/json" id="admStrings">{{.AdminJSON}}</script>
 {{end}}
 {{define "scripts"}}<script src="/static/admin.js?v={{.AssetVer}}" defer></script>{{end}}

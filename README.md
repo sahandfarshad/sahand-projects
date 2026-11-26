@@ -84,11 +84,11 @@ Commands: `sahand-projects [menu|serve|init|info|import|seed|bundle|update|unins
 
 - صفحه‌ی اصلی: معرفی کوتاه و کارت هر برنامه با آیکن، نسخه، پلتفرم‌ها و دکمه‌ی دانلود مستقیم (EXE، APK، Linux…).
 - صفحه‌ی هر برنامه: تصاویر (با lightbox)، توضیح کامل (Markdown)، تغییرات، فایل‌ها با حجم و SHA-256، و برای برنامه‌های سروری جعبه‌ی دستور نصب با دکمه‌ی کپی.
-- فارسی (پیش‌فرض، راست‌به‌چپ) و انگلیسی؛ پوسته‌ی روشن و تاریک. فونت‌ها: Vazirmatn، Inter، Cormorant Garamond و JetBrains Mono (همه با مجوز OFL، داخل باینری).
+- ۱۵ زبان با انتخابگر همیشه‌پیدا (انگلیسی پیش‌فرض؛ فارسی، عربی و اردو راست‌به‌چپ)؛ انتخاب در کوکی ذخیره می‌شود. متن‌های برنامه‌ها فارسی و انگلیسی وارد می‌شوند و زبان‌های دیگر متن انگلیسی را نشان می‌دهند. منوی SSH انگلیسی است. پوسته‌ی روشن و تاریک. فونت‌ها: Vazirmatn، Inter، Cormorant Garamond و JetBrains Mono (همه با مجوز OFL، داخل باینری).
 
 - Home: a short hero, then a card per app with icon, version, platforms and direct download buttons.
 - App page: screenshot gallery (lightbox), full description (Markdown), changelog, files with size and SHA-256, and for server apps an install box with copy buttons.
-- Persian (default, RTL) and English; light and dark. Fonts: Vazirmatn, Inter, Cormorant Garamond, JetBrains Mono (all SIL OFL, embedded).
+- 15 languages with an always-visible picker (English by default; Persian, Arabic and Urdu right-to-left), remembered in a cookie: English, فارسی, العربية, اردو, Türkçe, Türkmençe, Русский, Беларуская, 中文, 조선어, မြန်မာ, Tiếng Việt, Español, አማርኛ, ትግርኛ. App texts are entered in Persian and English; other languages show the English text. The SSH menu is English. light and dark. Fonts: Vazirmatn, Inter, Cormorant Garamond, JetBrains Mono (all SIL OFL, embedded).
 
 ### دستورهای نصب / Install commands
 

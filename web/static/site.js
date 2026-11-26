@@ -13,6 +13,34 @@
     document.cookie = "theme=" + next + "; path=/; max-age=31536000; samesite=lax";
   });
 
+  // language picker: the server keeps the choice in a cookie; mirror it in localStorage
+  // so a cleared cookie still comes back to the visitor's language.
+  var lp = document.getElementById("langPick"), cur = root.getAttribute("lang");
+  try {
+    var saved = localStorage.getItem("sp-lang");
+    if (!/(^|; )lang=/.test(document.cookie) && saved && saved !== cur && document.querySelector('.lp-opt[data-lang="' + saved + '"]')) {
+      location.replace("?lang=" + encodeURIComponent(saved) + location.hash);
+    } else localStorage.setItem("sp-lang", cur);
+  } catch (e) {}
+  if (lp) {
+    lp.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest(".lp-opt");
+      if (a) try { localStorage.setItem("sp-lang", a.getAttribute("data-lang")); } catch (x) {}
+    });
+    document.addEventListener("click", function (e) { if (lp.open && !lp.contains(e.target)) lp.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && lp.open) { lp.open = false; lp.querySelector("summary").focus(); } });
+    lp.addEventListener("toggle", function () { if (lp.open) { var on = lp.querySelector(".lp-opt.on"); if (on) on.focus({ preventScroll: true }); } });
+  }
+
+  // dates: Persian (Solar Hijri) and English come from the server; other languages use Intl
+  if (cur !== "fa" && cur !== "en" && window.Intl && Intl.DateTimeFormat) {
+    document.querySelectorAll("time.dt[datetime]").forEach(function (t) {
+      var p = t.getAttribute("datetime").split("-");
+      if (p.length !== 3) return;
+      try { t.textContent = new Intl.DateTimeFormat(cur, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))); } catch (e) {}
+    });
+  }
+
   // seal: spread the ring text so it closes the circle exactly
   var ring = document.querySelector(".seal-text");
   if (ring && ring.getComputedTextLength) {

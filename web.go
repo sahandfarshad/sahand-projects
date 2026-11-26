@@ -87,14 +87,14 @@ func (s *Server) baseURL(r *http.Request) string {
 }
 
 func langOf(w http.ResponseWriter, r *http.Request) string {
-	if q := r.URL.Query().Get("lang"); q == "fa" || q == "en" {
+	if q := r.URL.Query().Get("lang"); validLang(q) {
 		http.SetCookie(w, &http.Cookie{Name: "lang", Value: q, Path: "/", MaxAge: 365 * 86400, SameSite: http.SameSiteLaxMode})
 		return q
 	}
-	if c, err := r.Cookie("lang"); err == nil && (c.Value == "en" || c.Value == "fa") {
+	if c, err := r.Cookie("lang"); err == nil && validLang(c.Value) {
 		return c.Value
 	}
-	return "fa"
+	return defaultLang
 }
 
 func themeOf(r *http.Request) string {
@@ -128,12 +128,12 @@ type installStep struct {
 type platView struct{ Key, Label string }
 
 type appView struct {
-	Slug, Name, Short, Version, Kind, KindLabel, Icon, Initial, Updated, Source, InstallNote string
-	Desc, Changelog                                                                          template.HTML
-	Platforms                                                                                []platView
-	CardFiles, Files                                                                         []fileView
-	Screens                                                                                  []string
-	Install                                                                                  []installStep
+	Slug, Name, Short, Version, Kind, KindLabel, Icon, Initial, Updated, UpdatedISO, Source, InstallNote string
+	Desc, Changelog                                                                                      template.HTML
+	Platforms                                                                                            []platView
+	CardFiles, Files                                                                                     []fileView
+	Screens                                                                                              []string
+	Install                                                                                              []installStep
 }
 
 type pageData struct {
@@ -148,18 +148,18 @@ type pageData struct {
 
 func (p *pageData) T(key string) string { return T(p.Lang, key) }
 func (p *pageData) Num(s string) string { return num(p.Lang, s) }
-func (p *pageData) Other() string {
-	if p.Lang == "fa" {
-		return "en"
-	}
-	return "fa"
+func (p *pageData) Tn(key string, n any) string {
+	return strings.ReplaceAll(T(p.Lang, key), "{n}", num(p.Lang, fmt.Sprint(n)))
 }
+func (p *pageData) Langs() []langInfo            { return Langs }
+func (p *pageData) LangName() string             { return langSet[p.Lang].Name }
+func (p *pageData) AdminJSON() map[string]string { return adminStrings(p.Lang) }
 
 func (s *Server) view(a *App, lang, base string, full bool) *appView {
 	v := &appView{Slug: a.Slug, Name: a.Name.Get(lang), Short: a.Short.Get(lang), Version: a.Version, Kind: a.Kind,
 		KindLabel: T(lang, "kind."+orStr(a.Kind, "app")), Source: a.Source, InstallNote: a.InstallNote.Get(lang)}
 	if a.Updated != "" {
-		v.Updated = prettyDate(lang, a.Updated)
+		v.Updated, v.UpdatedISO = prettyDate(lang, a.Updated), a.Updated
 	}
 	if a.Icon != "" {
 		v.Icon = "/m/" + a.Slug + "/" + a.Icon
@@ -216,11 +216,11 @@ func orStr(a, b string) string {
 func (s *Server) page(w http.ResponseWriter, r *http.Request) *pageData {
 	lang := langOf(w, r)
 	site := s.st.C.Site
-	p := &pageData{Lang: lang, Dir: "rtl", Theme: themeOf(r), Base: s.baseURL(r), AssetVer: s.assetVer, Path: r.URL.Path,
+	p := &pageData{Lang: lang, Dir: "ltr", Theme: themeOf(r), Base: s.baseURL(r), AssetVer: s.assetVer, Path: r.URL.Path,
 		SiteName: site.Name.Get(lang), Tagline: site.Tagline.Get(lang), Owner: site.Owner.Get(lang), Intro: site.Intro.Get(lang),
 		Year: num(lang, fmt.Sprint(time.Now().Year()))}
-	if lang == "en" {
-		p.Dir = "ltr"
+	if isRTL(lang) {
+		p.Dir = "rtl"
 	}
 	p.CloneCmd = installCmd(p.Base, "sahand-projects")
 	p.Ring = strings.ToUpper(site.Name.Get("en") + " · Offline · Self-hosted · ")

@@ -1,64 +1,67 @@
 package main
 
 import (
+	_ "embed"
+	"encoding/json"
 	"fmt"
 	"strings"
 )
 
-var uiText = map[string]L{
-	"works":         {"آثار", "Works"},
-	"worksLead":     {"هر برنامه را مستقیم از همین سرور بگیرید.", "Take any of them straight from this server."},
-	"details":       {"جزئیات", "Details"},
-	"download":      {"دانلود", "Download"},
-	"downloads":     {"دانلودها", "Downloads"},
-	"install":       {"نصب", "Install"},
-	"installServer": {"نصب روی سرور", "Install on a server"},
-	"installLead":   {"این دستور را روی سرور لینوکسی (با دسترسی root) اجرا کنید. همه‌چیز از همین سایت دانلود می‌شود، نه از گیت‌هاب.", "Run this on a Linux server as root. Everything is fetched from this site, never from GitHub."},
-	"installSteps":  {"به همین ترتیب اجرا کنید:", "Run in this order:"},
-	"step":          {"مرحله", "Step"},
-	"copy":          {"کپی", "Copy"},
-	"copied":        {"کپی شد", "Copied"},
-	"screens":       {"تصاویر", "Screenshots"},
-	"about":         {"درباره", "About"},
-	"changelog":     {"تغییرات", "Changelog"},
-	"version":       {"نسخه", "Version"},
-	"size":          {"حجم", "Size"},
-	"updated":       {"به‌روزرسانی", "Updated"},
-	"back":          {"همه‌ی آثار", "All works"},
-	"theme":         {"تغییر پوسته", "Toggle theme"},
-	"langSwitch":    {"English", "فارسی"},
-	"langLabel":     {"Switch to English", "تغییر به فارسی"},
-	"mirrorTitle":   {"یک نسخه‌ی دیگر بسازید", "Run a mirror"},
-	"mirrorLead":    {"با این دستور، همین سایت با همه‌ی برنامه‌ها روی سرور شما هم راه می‌افتد.", "This one line brings up this same site, with every download, on your own server."},
-	"offline":       {"بدون وابستگی به اینترنت بین‌الملل", "Independent of the international internet"},
-	"files":         {"فایل", "files"},
-	"noApps":        {"هنوز اثری منتشر نشده است.", "Nothing published yet."},
-	"close":         {"بستن", "Close"},
-	"prev":          {"قبلی", "Previous"},
-	"next":          {"بعدی", "Next"},
-	"source":        {"کد منبع", "Source"},
-	"checksum":      {"SHA-256", "SHA-256"},
-	"skip":          {"پرش به محتوا", "Skip to content"},
-	"notFound":      {"این صفحه پیدا نشد.", "This page could not be found."},
-	"home":          {"خانه", "Home"},
-	"verify":        {"برای اطمینان از سالم بودن فایل، هش SHA-256 آن را مقایسه کنید.", "Compare the SHA-256 hash to be sure the file arrived intact."},
-	"kind.app":      {"برنامه", "App"},
-	"kind.server":   {"سرور", "Server"},
-	"kind.tool":     {"ابزار", "Tool"},
-	"p.windows":     {"ویندوز", "Windows"},
-	"p.android":     {"اندروید", "Android"},
-	"p.linux":       {"لینوکس", "Linux"},
-	"p.macos":       {"مک", "macOS"},
-	"p.ios":         {"iOS", "iOS"},
-	"p.web":         {"وب", "Web"},
-	"p.other":       {"سایر", "Other"},
+//go:embed i18n.json
+var i18nJSON []byte
+
+type langInfo struct {
+	Code    string `json:"code"`
+	Name    string `json:"name"`
+	English string `json:"english"`
+	RTL     bool   `json:"rtl"`
 }
 
+// Langs is the picker order; strings[lang][key] holds every UI string.
+var (
+	Langs   []langInfo
+	uiText  map[string]map[string]string
+	langSet = map[string]langInfo{}
+)
+
+func init() {
+	var d struct {
+		Langs   []langInfo                   `json:"langs"`
+		Strings map[string]map[string]string `json:"strings"`
+	}
+	if err := json.Unmarshal(i18nJSON, &d); err != nil {
+		panic("i18n.json: " + err.Error())
+	}
+	Langs, uiText = d.Langs, d.Strings
+	for _, l := range Langs {
+		langSet[l.Code] = l
+	}
+}
+
+const defaultLang = "en"
+
+func validLang(c string) bool { _, ok := langSet[c]; return ok }
+func isRTL(c string) bool     { return langSet[c].RTL }
+
 func T(lang, key string) string {
-	if l, ok := uiText[key]; ok {
-		return l.Get(lang)
+	if s, ok := uiText[lang][key]; ok && s != "" {
+		return s
+	}
+	if s, ok := uiText[defaultLang][key]; ok {
+		return s
 	}
 	return key
+}
+
+// adminStrings returns the admin panel's strings ("a." keys) for lang.
+func adminStrings(lang string) map[string]string {
+	out := map[string]string{}
+	for k := range uiText[defaultLang] {
+		if strings.HasPrefix(k, "a.") {
+			out[k[2:]] = T(lang, k)
+		}
+	}
+	return out
 }
 
 var faDigits = strings.NewReplacer("0", "۰", "1", "۱", "2", "۲", "3", "۳", "4", "۴", "5", "۵", "6", "۶", "7", "۷", "8", "۸", "9", "۹", ".", "٫")
@@ -131,5 +134,9 @@ func prettyDate(lang, ymd string) string {
 		jy, jm, jd := toJalali(y, m, d)
 		return faDigits.Replace(fmt.Sprintf("%d %s %d", jd, faMonths[jm-1], jy))
 	}
-	return fmt.Sprintf("%d %s %d", d, enMonths[m-1], y)
+	if lang == "en" {
+		return fmt.Sprintf("%d %s %d", d, enMonths[m-1], y)
+	}
+	// other languages: ISO here, localized in the browser via Intl (see site.js)
+	return fmt.Sprintf("%04d-%02d-%02d", y, m, d)
 }
