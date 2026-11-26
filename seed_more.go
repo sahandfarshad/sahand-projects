@@ -123,7 +123,7 @@ var moreWorks = []workSpec{
 To install the server without the international internet, Docker must already be on the server; the app image comes from this site.`},
 		Note:  L{"سرور (Docker)", "the server (Docker)"},
 		Files: []assetRule{{Re: `\.apk$`, Platform: "android", Label: L{"اندروید APK", "Android APK"}}}},
-	{Slug: "blendartai", Repo: "sahand363/blendartai", Kind: "server", Installer: "raw:scripts/install.sh", RawRef: "main",
+	{Slug: "blendartai", Icon: "docs/icon.png", Repo: "sahand363/blendartai", Kind: "server", Installer: "raw:scripts/install.sh", RawRef: "main",
 		Name:  L{"Blendartai", "Blendartai"},
 		Short: L{"ترکیب‌گر تصویر با هوش مصنوعی: تصویر اول به سبک تصویر دوم.", "A self-hosted AI image mixer: the first image, in the style of the second."},
 		Desc: L{`تصاویرتان را بدهید؛ Blendartai هر بار دو تصویر تصادفی برمی‌دارد، یک مدل تصویر اول را به سبک دومی توصیف می‌کند و مدل دیگری آن را می‌کشد، تا به تعدادی که خواسته‌اید برسد (پیش‌فرض ۱۰۰).
@@ -205,7 +205,7 @@ Install it on **both servers** (Ubuntu/Debian, as root).`},
 - No third-party libraries
 - The panel's own colours and fonts, light and dark`},
 		Files: []assetRule{{Re: `\.apk$`, Platform: "android", Label: L{"اندروید APK", "Android APK"}}}},
-	{Slug: "sahand-mirror", Repo: "sahand363/sahand-mirror", Kind: "server", Installer: "asset:install.sh",
+	{Slug: "sahand-mirror", Icon: "docs/icon.png", Repo: "sahand363/sahand-mirror", Kind: "server", Installer: "asset:install.sh",
 		Name:  L{"سهند میرور", "Sahand Mirror"},
 		Short: L{"هاب داخلی برای روزهای قطعی: برنامه‌های گیت‌هاب را آینه می‌کند.", "An in-country hub for shutdowns that mirrors apps normally installed from GitHub."},
 		Desc: L{`برنامه‌هایی مثل 3x-ui، zimzim، loadinme و blendartai را با ریلیز، اسکریپت نصب، سورس و فایل‌های لازم روی یک سرور داخل ایران آینه می‌کند تا وقتی فقط اینترنت ملی کار می‌کند، روی سرورهای دیگر با یک خط نصب شوند. اسکریپت‌های نصب بدون تغییر اجرا می‌شوند؛ هاب نقش github.com، api.github.com و raw.githubusercontent.com را بازی می‌کند.
